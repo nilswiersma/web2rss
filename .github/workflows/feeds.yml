@@ -1,0 +1,76 @@
+name: Build RSS feeds
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # daily, 06:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [feeds.yml, scripts/**, requirements.txt]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web2rss
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+
+      # Check out the existing gh-pages branch into ./public so feeds that fail
+      # today keep yesterday's file. Creates the branch on the first run.
+      - name: Check out gh-pages
+        run: |
+          if git fetch --depth 1 origin gh-pages; then
+            git worktree add -B gh-pages public FETCH_HEAD
+          else
+            git worktree add --detach public
+            git -C public checkout --orphan gh-pages
+            git -C public rm -rfq --ignore-unmatch .
+          fi
+
+      - name: Build feeds
+        id: build
+        run: |
+          BASE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          # site.base_url in feeds.yml wins if set (custom domain)
+          if grep -qE '^\s*base_url:' feeds.yml; then BASE_URL=""; fi
+          set +e
+          python scripts/web2rss.py -c feeds.yml -o public --prune ${BASE_URL:+--base-url "$BASE_URL"}
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Publish changes
+        run: |
+          cd public
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Update feeds"
+          git push origin gh-pages
+
+      # Feeds that built fine are already published; turn the run red so
+      # GitHub emails you about the ones that broke.
+      - name: Report failed feeds
+        if: steps.build.outputs.status != '0'
+        run: |
+          echo "::error::One or more feeds failed; see the 'Build feeds' step log."
+          exit 1
