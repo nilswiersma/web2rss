@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>My scraped feeds</title>
+  </head>
+  <body>
+    <outline type="rss" text="Pixel Update Bulletins" title="Pixel Update Bulletins" xmlUrl="https://nilswiersma.github.io/web2rss/pixel-bulletins.xml" htmlUrl="https://source.android.com/docs/security/bulletin/pixel" />
+    <outline type="rss" text="Android Security Bulletins" title="Android Security Bulletins" xmlUrl="https://nilswiersma.github.io/web2rss/android-security-bulletins.xml" htmlUrl="https://source.android.com/docs/security/bulletin/asb-overview" />
+  </body>
+</opml>
