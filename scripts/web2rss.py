@@ -203,6 +203,196 @@ def slugify(text: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
+# Structured detail tables (details.tables)
+# --------------------------------------------------------------------------- #
+def expand_table(table: Tag) -> list[list[Tag | None]]:
+    """Rows of a table as cell lists, with rowspan/colspan expanded so every
+    row has its cells at the right column index."""
+    grid: list[list[Tag | None]] = []
+    pending: dict[int, tuple[Tag, int]] = {}  # col -> (cell, rows left)
+
+    def span(cell: Tag, attr: str) -> int:
+        try:
+            return max(1, int(cell.get(attr, 1)))
+        except (TypeError, ValueError):
+            return 1
+
+    for tr in table.find_all("tr"):
+        if tr.find_parent("table") is not table:  # skip nested tables
+            continue
+        cells = iter(tr.find_all(["td", "th"], recursive=False))
+        row: list[Tag | None] = []
+        col = 0
+        while True:
+            if col in pending:
+                cell, left = pending.pop(col)
+                if left > 1:
+                    pending[col] = (cell, left - 1)
+                row.append(cell)
+                col += 1
+                continue
+            cell = next(cells, None)
+            if cell is None:
+                if any(c > col for c in pending):
+                    row.append(None)
+                    col += 1
+                    continue
+                break
+            rs = span(cell, "rowspan")
+            for _ in range(span(cell, "colspan")):
+                row.append(cell)
+                if rs > 1:
+                    pending[col] = (cell, rs - 1)
+                col += 1
+        grid.append(row)
+    return grid
+
+
+def cell_html(cell: Tag | None, base_url: str) -> str:
+    """Cell content as safe HTML: text, keeping links to other pages and
+    dropping in-page anchors (like the bulletins' [*] markers)."""
+    if cell is None:
+        return ""
+    cell = BeautifulSoup(str(cell), "html.parser")  # don't mutate the page
+    links: list[tuple[str, str]] = []
+    for a in cell.find_all("a"):
+        href = (a.get("href") or "").strip()
+        text = clean(a.get_text(" "))
+        if href and not href.startswith("#") and text:
+            a.replace_with(f"\x00{len(links)}\x00")
+            links.append((text, urljoin(base_url, href)))
+        else:
+            a.replace_with(text)
+    for br in cell.find_all("br"):
+        br.replace_with(" ")
+    out = html.escape(clean(cell.get_text()))
+    for i, (text, href) in enumerate(links):
+        out = out.replace(f"\x00{i}\x00",
+                          f'<a href="{html.escape(href)}">{html.escape(text)}</a>')
+    return out
+
+
+SEVERITY_ORDER = ["critical", "high", "moderate", "medium", "low"]
+
+
+def render_detail_tables(page_html: str, base_url: str, cfg: dict) -> tuple[str, int, str]:
+    """Collect rows from every table that has `key_column`, grouped by the
+    nearest section/group headings, and render them as HTML.
+
+    Returns (html, unique key count, one-line summary)."""
+    soup = BeautifulSoup(page_html, "html.parser")
+    scope = soup.select_one(cfg["scope"]) if cfg.get("scope") else None
+    scope = scope or soup
+    key_col = cfg.get("key_column", "CVE").lower()
+    key_rx = re.compile(cfg.get("key_regex", r"\bCVE-\d{4}-\d{4,7}\b"))
+    sec_tag = cfg.get("section_heading")
+    grp_tag = cfg.get("group_heading", "h3")
+    sec_rx = re.compile(cfg["section_regex"]) if cfg.get("section_regex") else None
+    sec_label_tpl = cfg.get("section_label", "{0}")
+    wanted = [c.lower() for c in cfg.get("columns", [])]
+    key_link = cfg.get("link")
+    sum_col = (cfg.get("summary_column") or "").lower()
+
+    tags = [t for t in (sec_tag, grp_tag) if t] + ["table"]
+    section: str | None = None if sec_rx else ""
+    group = ""
+    blocks = []  # (section, group, headers, rows)
+    for el in scope.find_all(tags):
+        if el.name == sec_tag:
+            title = clean(el.get_text(" "))
+            if sec_rx:
+                m = sec_rx.search(title)
+                section = (sec_label_tpl.format(*(m.groups() or (m.group(0),)))
+                           if m else None)
+            else:
+                section = title
+            group = ""
+        elif el.name == grp_tag:
+            group = clean(el.get_text(" "))
+        elif el.name == "table" and section is not None:
+            if el.find_parent("table"):
+                continue
+            grid = expand_table(el)
+            if not grid:
+                continue
+            hdr_i = next((i for i, r in enumerate(grid)
+                          if any(c is not None and c.name == "th" for c in r)), 0)
+            headers = [clean(c.get_text(" ")) if c is not None else "" for c in grid[hdr_i]]
+            ki = next((i for i, h in enumerate(headers) if h.lower() == key_col), None)
+            if ki is None:
+                ki = next((i for i, h in enumerate(headers) if key_col in h.lower()), None)
+            if ki is None:
+                continue
+            if wanted:
+                cols = [i for w in wanted for i, h in enumerate(headers)
+                        if h and i != ki and w in h.lower()]
+                cols = list(dict.fromkeys(cols))
+            else:
+                cols = [i for i, h in enumerate(headers) if h and i != ki]
+            rows: dict[str, dict[int, list[str]]] = {}
+            for r in grid[hdr_i + 1:]:
+                if ki >= len(r) or r[ki] is None:
+                    continue
+                m = key_rx.search(r[ki].get_text(" "))
+                if not m:
+                    continue
+                vals = rows.setdefault(m.group(0), {i: [] for i in cols})
+                for i in cols:  # merge rows of a key spread over several <tr>
+                    v = cell_html(r[i] if i < len(r) else None, base_url)
+                    if v and v not in vals[i]:
+                        vals[i].append(v)
+            if rows:
+                blocks.append((section, group, [headers[i] for i in cols], rows))
+
+    if not blocks:
+        return "", 0, ""
+
+    # Summary over unique keys (first occurrence wins).
+    seen: dict[str, str] = {}
+    for _, _, hdrs, rows in blocks:
+        si = next((i for i, h in enumerate(hdrs) if sum_col and sum_col in h.lower()), None)
+        for key, vals in rows.items():
+            if key not in seen:
+                v = ""
+                if si is not None:
+                    col_vals = list(vals.values())[si]
+                    v = re.sub("<[^>]+>", "", col_vals[0]) if col_vals else ""
+                seen[key] = v
+    counts: dict[str, int] = {}
+    for v in seen.values():
+        if v:
+            counts[v] = counts.get(v, 0) + 1
+    order = sorted(counts, key=lambda v: (SEVERITY_ORDER.index(v.lower())
+                                          if v.lower() in SEVERITY_ORDER else 99, v))
+    noun = cfg.get("noun", "CVEs")
+    summary = f"{len(seen)} {noun}" + "".join(f" · {v} {counts[v]}" for v in order)
+
+    def key_html(k: str) -> str:
+        if key_link:
+            return f'<a href="{html.escape(render(key_link, {"match": k}))}">{html.escape(k)}</a>'
+        return html.escape(k)
+
+    out = [f"<p><b>{html.escape(summary)}</b></p>"]
+    last_section = None
+    for section, group, hdrs, rows in blocks:
+        if section and section != last_section:
+            n = len({k for s, _, _, r in blocks if s == section for k in r})
+            out.append(f"<h3>{html.escape(section)} ({n})</h3>")
+            last_section = section
+        if group:
+            out.append(f"<h4>{html.escape(group)}</h4>")
+        out.append('<table border="1" cellspacing="0" cellpadding="4">'
+                   f"<tr><th>{html.escape(cfg.get('key_column', 'CVE'))}</th>"
+                   + "".join(f"<th>{html.escape(h)}</th>" for h in hdrs) + "</tr>")
+        for key, vals in rows.items():
+            out.append(f"<tr><td>{key_html(key)}</td>"
+                       + "".join(f"<td>{'<br>'.join(v)}</td>" for v in vals.values())
+                       + "</tr>")
+        out.append("</table>")
+    return "".join(out), len(seen), summary
+
+
+# --------------------------------------------------------------------------- #
 # Feed building
 # --------------------------------------------------------------------------- #
 @dataclass
@@ -296,8 +486,19 @@ def build_items(fc: dict, page_html: str, session: requests.Session,
     for n, it in enumerate(items):
         esc = {k: html.escape(v) for k, v in it.fields.items()}
         esc.update(title=html.escape(it.title), link=html.escape(it.link),
-                   details="", details_count="")
-        if det_rx and n < det_limit and "#" not in it.link:
+                   details="", details_count="", details_summary="")
+        if det.get("tables") and n < det_limit and "#" not in it.link:
+            try:
+                body, count, summary = render_detail_tables(
+                    fetch(session, it.link), it.link, {"link": det.get("link"), **det["tables"]})
+                esc["details"] = body
+                esc["details_count"] = str(count)
+                esc["details_summary"] = html.escape(summary)
+                if not count:
+                    res.warnings.append(f"details: no matching tables on {it.link}")
+            except Exception as e:  # one bad detail page must not drop the feed
+                res.warnings.append(f"details failed for {it.link}: {e}")
+        elif det_rx and n < det_limit and "#" not in it.link:
             try:
                 text = BeautifulSoup(fetch(session, it.link), "html.parser").get_text(" ")
                 found = [m.group(0) for m in det_rx.finditer(text)]

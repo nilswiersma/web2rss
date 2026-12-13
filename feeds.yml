@@ -18,11 +18,26 @@
 #                  title (required), link, date, description, guid
 #                  date_format: strptime format; omitted = auto-detect
 #                  strip_query: drop ?query from links (stable GUIDs)
-#                  In `description` you can also use {details}, {details_count},
-#                  {title}, {link}. Omit `description` for an automatic table.
-#   details      optional: open each item's link and collect regex matches
-#                  regex, limit (newest N items), link (template with {match}),
-#                  sort (true/false)
+#                  In `description` you can also use {title}, {link} and the
+#                  {details...} values below. Omit it for an automatic table.
+#   details      optional: open the linked page of the newest `limit` items.
+#                Either collect regex matches:
+#                  regex, link (template with {match}), sort (true/false)
+#                or extract structured tables (one row per key, e.g. per CVE):
+#                  link: template for the key, with {match}
+#                  tables:
+#                    scope:           CSS selector of the article body (optional)
+#                    key_column:      header of the key column (default CVE)
+#                    key_regex:       what a key looks like (default CVE-yyyy-n)
+#                    columns:         headers to show, in order (substring
+#                                     match); default: all non-empty ones
+#                    group_heading:   heading tag that labels each table (h3)
+#                    section_heading: heading tag one level up, e.g. h2
+#                    section_regex:   only sections whose heading matches;
+#                                     group 1 feeds section_label
+#                    section_label:   e.g. "Patch level {0}"
+#                    summary_column:  count keys per value, e.g. Severity
+#                In `description`: {details}, {details_count}, {details_summary}
 #   max_items    default 50
 #   sort         "date" (default: newest first, undated items last) or "page"
 #   categories   list of <category> values for every item
@@ -55,16 +70,19 @@ feeds:
       date: "{published}"
       date_format: "%B %d, %Y"
       description: >-
-        <p><b>{month}</b> Pixel Update Bulletin</p>
-        <ul><li>Published: {published}</li><li>Security patch level: {spl}</li>
-        <li>CVEs listed: {details_count}</li></ul>
-        {details}
+        <p><b>{month}</b> Pixel Update Bulletin · published {published} ·
+        security patch level {spl}</p>
         <p><a href="{link}">Read the bulletin</a></p>
+        {details}
     details:
-      regex: '\bCVE-\d{4}-\d{4,7}\b'
       limit: 6
-      sort: true
       link: "https://www.cve.org/CVERecord?id={match}"
+      tables:
+        scope: ".devsite-article-body"
+        key_column: CVE
+        group_heading: h3
+        columns: [Type, Severity, Subcomponent, References]
+        summary_column: Severity
     max_items: 24
     categories: [Security, Android]
 
@@ -85,16 +103,22 @@ feeds:
       date: "{published}"
       date_format: "%B %d, %Y"
       description: >-
-        <p><b>{month}</b> Android Security Bulletin</p>
-        <ul><li>Published: {published}</li><li>Security patch levels: {spl}</li>
-        <li>CVEs listed: {details_count}</li></ul>
-        {details}
+        <p><b>{month}</b> Android Security Bulletin · published {published} ·
+        security patch levels {spl}</p>
         <p><a href="{link}">Read the bulletin</a></p>
+        {details}
     details:
-      regex: '\bCVE-\d{4}-\d{4,7}\b'
       limit: 6
-      sort: true
       link: "https://www.cve.org/CVERecord?id={match}"
+      tables:
+        scope: ".devsite-article-body"
+        key_column: CVE
+        group_heading: h3
+        section_heading: h2
+        section_regex: '(\d{4}-\d{2}-\d{2}) security patch level'
+        section_label: "Patch level {0}"
+        columns: [Type, Severity, Subcomponent, Updated AOSP, References]
+        summary_column: Severity
     max_items: 24
     categories: [Security, Android]
 
