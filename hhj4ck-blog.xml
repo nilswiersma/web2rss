@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Guanxing's Blog (hhj4ck)</title>
+    <link>https://hhj4ck.github.io/</link>
+    <description>Scraped from https://hhj4ck.github.io/</description>
+    <language>en</language>
+    <atom:link href="https://singlebitupset.com/web2rss/hhj4ck-blog.xml" rel="self" type="application/rss+xml" />
+    <generator>web2rss</generator>
+    <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Tales from the Pixel bootrom (Part 1): The ROM I already had</title>
+      <link>https://hhj4ck.github.io/en/pixel-bootrom-part1.html</link>
+      <guid isPermaLink="true">https://hhj4ck.github.io/en/pixel-bootrom-part1.html</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Security</category>
+      <category>Blog</category>
+      <description>&lt;p&gt;&lt;a href="https://hhj4ck.github.io/en/pixel-bootrom-part1.html"&gt;Tales from the Pixel bootrom (Part 1): The ROM I already had&lt;/a&gt;&lt;/p&gt;&lt;p&gt;New post on Guanxing's Blog, Dec 10, 2026.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Tales from the Pixel bootrom (Part 2): Much ado about wLength</title>
+      <link>https://hhj4ck.github.io/en/pixel-bootrom-part2.html</link>
+      <guid isPermaLink="true">https://hhj4ck.github.io/en/pixel-bootrom-part2.html</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Security</category>
+      <category>Blog</category>
+      <description>&lt;p&gt;&lt;a href="https://hhj4ck.github.io/en/pixel-bootrom-part2.html"&gt;Tales from the Pixel bootrom (Part 2): Much ado about wLength&lt;/a&gt;&lt;/p&gt;&lt;p&gt;New post on Guanxing's Blog, Dec 10, 2026.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Tales from the Pixel bootrom (Part 3): Booting a Pixel from USB</title>
+      <link>https://hhj4ck.github.io/en/pixel-bootrom-part3.html</link>
+      <guid isPermaLink="true">https://hhj4ck.github.io/en/pixel-bootrom-part3.html</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+      <category>Security</category>
+      <category>Blog</category>
+      <description>&lt;p&gt;&lt;a href="https://hhj4ck.github.io/en/pixel-bootrom-part3.html"&gt;Tales from the Pixel bootrom (Part 3): Booting a Pixel from USB&lt;/a&gt;&lt;/p&gt;&lt;p&gt;New post on Guanxing's Blog, Dec 10, 2026.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Break the Trust Chain of the Ethereum Phone</title>
+      <link>https://hhj4ck.github.io/en/break-the-trust-chain-of-the-ethereum-phone.html</link>
+      <guid isPermaLink="true">https://hhj4ck.github.io/en/break-the-trust-chain-of-the-ethereum-phone.html</guid>
+      <pubDate>Sun, 09 Aug 2026 00:00:00 +0000</pubDate>
+      <category>Security</category>
+      <category>Blog</category>
+      <description>&lt;p&gt;&lt;a href="https://hhj4ck.github.io/en/break-the-trust-chain-of-the-ethereum-phone.html"&gt;Break the Trust Chain of the Ethereum Phone&lt;/a&gt;&lt;/p&gt;&lt;p&gt;New post on Guanxing's Blog, Aug 9, 2026.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>reset_handler as Input: Hard Brick &amp; Code Execution on Ledger Stax</title>
+      <link>https://hhj4ck.github.io/en/ledger-lsb021-stax-ble-reset-handler.html</link>
+      <guid isPermaLink="true">https://hhj4ck.github.io/en/ledger-lsb021-stax-ble-reset-handler.html</guid>
+      <pubDate>Tue, 07 Apr 2026 00:00:00 +0000</pubDate>
+      <category>Security</category>
+      <category>Blog</category>
+      <description>&lt;p&gt;&lt;a href="https://hhj4ck.github.io/en/ledger-lsb021-stax-ble-reset-handler.html"&gt;reset_handler as Input: Hard Brick &amp;amp; Code Execution on Ledger Stax&lt;/a&gt;&lt;/p&gt;&lt;p&gt;New post on Guanxing's Blog, Apr 7, 2026.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Bootloader to Iris: A Security Teardown of a Hardware Wallet</title>
+      <link>https://hhj4ck.github.io/en/iris-wallet-security-teardown.html</link>
+      <guid isPermaLink="true">https://hhj4ck.github.io/en/iris-wallet-security-teardown.html</guid>
+      <pubDate>Tue, 07 Oct 2025 00:00:00 +0000</pubDate>
+      <category>Security</category>
+      <category>Blog</category>
+      <description>&lt;p&gt;&lt;a href="https://hhj4ck.github.io/en/iris-wallet-security-teardown.html"&gt;Bootloader to Iris: A Security Teardown of a Hardware Wallet&lt;/a&gt;&lt;/p&gt;&lt;p&gt;New post on Guanxing's Blog, Oct 7, 2025.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>A Deep Dive into a Starknet Wallet Vulnerability: Abusing the Gasless Mechanism</title>
+      <link>https://hhj4ck.github.io/starknet-wallet-vulnerability-gasless-abuse.html</link>
+      <guid isPermaLink="true">https://hhj4ck.github.io/starknet-wallet-vulnerability-gasless-abuse.html</guid>
+      <pubDate>Wed, 03 Sep 2025 00:00:00 +0000</pubDate>
+      <category>Security</category>
+      <category>Blog</category>
+      <description>&lt;p&gt;&lt;a href="https://hhj4ck.github.io/starknet-wallet-vulnerability-gasless-abuse.html"&gt;A Deep Dive into a Starknet Wallet Vulnerability: Abusing the Gasless Mechanism&lt;/a&gt;&lt;/p&gt;&lt;p&gt;New post on Guanxing's Blog, Sep 3, 2025.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>A Full-Chain Exploit of an Unfused Qualcomm Device</title>
+      <link>https://hhj4ck.github.io/qualcomm/secboot-off-qcm2150.html</link>
+      <guid isPermaLink="true">https://hhj4ck.github.io/qualcomm/secboot-off-qcm2150.html</guid>
+      <pubDate>Wed, 06 Aug 2025 00:00:00 +0000</pubDate>
+      <category>Security</category>
+      <category>Blog</category>
+      <description>&lt;p&gt;&lt;a href="https://hhj4ck.github.io/qualcomm/secboot-off-qcm2150.html"&gt;A Full-Chain Exploit of an Unfused Qualcomm Device&lt;/a&gt;&lt;/p&gt;&lt;p&gt;New post on Guanxing's Blog, Aug 6, 2025.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

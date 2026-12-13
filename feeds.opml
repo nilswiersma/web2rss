@@ -6,5 +6,6 @@
   <body>
     <outline type="rss" text="Pixel Update Bulletins" title="Pixel Update Bulletins" xmlUrl="https://singlebitupset.com/web2rss/pixel-bulletins.xml" htmlUrl="https://source.android.com/docs/security/bulletin/pixel" />
     <outline type="rss" text="Android Security Bulletins" title="Android Security Bulletins" xmlUrl="https://singlebitupset.com/web2rss/android-security-bulletins.xml" htmlUrl="https://source.android.com/docs/security/bulletin/asb-overview" />
+    <outline type="rss" text="Guanxing's Blog (hhj4ck)" title="Guanxing's Blog (hhj4ck)" xmlUrl="https://singlebitupset.com/web2rss/hhj4ck-blog.xml" htmlUrl="https://hhj4ck.github.io/" />
   </body>
 </opml>
