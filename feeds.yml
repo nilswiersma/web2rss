@@ -98,6 +98,23 @@ feeds:
     max_items: 24
     categories: [Security, Android]
 
+  - id: hhj4ck-blog
+    title: "Guanxing's Blog (hhj4ck)"
+    url: https://hhj4ck.github.io/
+    items: "ul.post-list > li"
+    fields:
+      headline: "a.post-link"
+      href:     {selector: "a.post-link", attr: href}
+      posted:   "span.post-meta"
+    item:
+      title: "{headline}"
+      link: "{href}"
+      date: "{posted}"
+      date_format: "%b %d, %Y"
+      description: '<p><a href="{link}">{headline}</a></p><p>New post on Guanxing''s Blog, {posted}.</p>'
+    max_items: 30
+    categories: [Security, Blog]
+
   # Template for a plain list page (blog, news, changelog):
   # - id: example-blog
   #   title: Example blog
