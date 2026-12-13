@@ -100,6 +100,12 @@ def clean(text: str) -> str:
     return " ".join(text.split())
 
 
+def clean_sep(text: str, sep: str) -> str:
+    """Join the text pieces of an element (split at tags) with `sep`."""
+    parts = [clean(t) for t in text.split("\x1f")]
+    return sep.join(t for t in parts if t)
+
+
 class HeaderCache:
     """Maps a table to its lower-cased header texts, for `column:` lookups."""
 
@@ -150,7 +156,8 @@ def extract_field(el: Tag, spec, headers: HeaderCache) -> str:
         return default
 
     attr = spec.get("attr")
-    value = node.get(attr, "") if attr else clean(node.get_text(" "))
+    sep = str(spec.get("separator", " "))
+    value = node.get(attr, "") if attr else clean_sep(node.get_text("\x1f"), sep)
     if isinstance(value, list):
         value = " ".join(value)
 
@@ -274,9 +281,10 @@ def build_items(fc: dict, page_html: str, session: requests.Session,
     if not items:
         raise RuntimeError("0 items extracted (check 'fields' / 'item.title')")
 
-    # Sort newest first when every item has a date; otherwise keep page order.
-    if fc.get("sort", "date") == "date" and all(i.date for i in items):
-        items.sort(key=lambda i: i.date, reverse=True)
+    # Sort newest first; items without a date keep page order, after the rest.
+    if fc.get("sort", "date") == "date":
+        dated = sorted((i for i in items if i.date), key=lambda i: i.date, reverse=True)
+        items = dated + [i for i in items if not i.date]
     items = items[: int(fc.get("max_items", 50))]
 
     # Optional: fetch each item's page and collect regex matches.
@@ -298,7 +306,7 @@ def build_items(fc: dict, page_html: str, session: requests.Session,
                     uniq.sort()
                 esc["details"] = details_html(uniq, det.get("link"))
                 esc["details_count"] = str(len(uniq))
-            except requests.RequestException as e:
+            except Exception as e:  # one bad detail page must not drop the feed
                 res.warnings.append(f"details fetch failed for {it.link}: {e}")
         it.description = render(desc_tpl or default_description(it.fields, field_names), esc)
     return items

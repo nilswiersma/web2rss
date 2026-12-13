@@ -23,7 +23,7 @@ feeds:
       month:     {{column: Bulletin}}
       href:      {{column: Bulletin, selector: a, attr: href}}
       published: {{column: Published}}
-      spl:       {{column: Patch level}}
+      spl:       {{column: Patch level, separator: ", "}}
     item:
       title: "Bulletin {{month}} (SPL {{spl}})"
       link: "{{href}}"
@@ -33,7 +33,7 @@ feeds:
       description: "<p>{{month}}</p>{{details}}<p>n={{details_count}}</p>"
     details:
       regex: '\\bCVE-\\d{{4}}-\\d{{4,7}}\\b'
-      limit: 1
+      limit: 2
       sort: true
       link: "https://www.cve.org/CVERecord?id={{match}}"
   - id: blog
@@ -90,23 +90,25 @@ class Web2RssTest(unittest.TestCase):
     def test_table_feed(self):
         root, items = self.items("bulletins")
         self.assertEqual([i.findtext("title") for i in items], [
+            "Bulletin December 2026 (SPL 2026-12-01, 2026-12-05)",
             "Bulletin November 2026 (SPL 2026-11-05)",
             "Bulletin October 2026 (SPL 2026-10-05)",
-            "Bulletin September 2026 (SPL 2026-09-01, 2026-09-05)"])
-        self.assertEqual(items[1].findtext("link"),
+            "Bulletin September 2026 (SPL 2026-09-01, 2026-09-05)",
+            "Bulletin August 2015 (SPL N/A)"])  # undated row goes last
+        self.assertEqual(items[2].findtext("link"),
                          "file:///docs/security/bulletin/pixel/2026/2026-10-01")
-        self.assertTrue(items[2].findtext("link").endswith("#bulletin-september-2026-spl-2026-09-01-2026-09-05"))
-        self.assertEqual(items[0].findtext("pubDate"), "Tue, 10 Nov 2026 00:00:00 +0000")
+        self.assertTrue(items[3].findtext("link").endswith("#bulletin-september-2026-spl-2026-09-01-2026-09-05"))
+        self.assertEqual(items[1].findtext("pubDate"), "Tue, 10 Nov 2026 00:00:00 +0000")
         self_link = root.find("channel/{http://www.w3.org/2005/Atom}link")
         self.assertEqual(self_link.get("href"), "https://example.org/feeds/bulletins.xml")
 
     def test_details(self):
         _, items = self.items("bulletins")
-        d0 = items[0].findtext("description")
+        d0 = items[1].findtext("description")
         self.assertIn("CVE-2025-48543</a>, <a", d0)  # sorted, deduplicated
         self.assertEqual(d0.count("CVE-2026-0012</a>"), 1)
         self.assertIn("n=2", d0)
-        self.assertIn("n=</p>", items[1].findtext("description"))  # beyond limit
+        self.assertIn("n=</p>", items[2].findtext("description"))  # beyond limit
 
     def test_list_feed_and_default_description(self):
         _, items = self.items("blog")

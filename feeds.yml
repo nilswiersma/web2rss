@@ -13,6 +13,7 @@
 #                  attr:     take this attribute instead of the text (e.g. href)
 #                  regex:    keep only the match (group 1 if present, else 0)
 #                  default:  value when nothing matches
+#                  separator: joins text split by tags such as <br> (default " ")
 #   item         templates built from the fields with {name}:
 #                  title (required), link, date, description, guid
 #                  date_format: strptime format; omitted = auto-detect
@@ -23,7 +24,7 @@
 #                  regex, limit (newest N items), link (template with {match}),
 #                  sort (true/false)
 #   max_items    default 50
-#   sort         "date" (default: newest first if all items have dates) or "page"
+#   sort         "date" (default: newest first, undated items last) or "page"
 #   categories   list of <category> values for every item
 #   headers      extra HTTP headers for this page (e.g. Accept-Language)
 #
@@ -32,8 +33,8 @@
 
 site:
   title: My scraped feeds
-  # base_url: https://feeds.example.org   # only needed for a custom domain;
-  #                                         # the workflow fills in the github.io URL
+  base_url: https://singlebitupset.com/web2rss   # custom domain;
+  #   remove this line to fall back to the github.io URL
   user_agent: "web2rss/1.0 (+https://github.com/)"
 
 feeds:
@@ -46,7 +47,7 @@ feeds:
       month:     {column: Bulletin}
       href:      {column: Bulletin, selector: a, attr: href}
       published: {column: Published}
-      spl:       {column: Patch level}
+      spl:       {column: Patch level, separator: ", "}
     item:
       title: "Pixel Update Bulletin: {month} (SPL {spl})"
       link: "{href}"
@@ -76,7 +77,7 @@ feeds:
       month:     {column: Bulletin}
       href:      {column: Bulletin, selector: a, attr: href}
       published: {column: Published}
-      spl:       {column: Patch level}
+      spl:       {column: Patch level, separator: ", "}
     item:
       title: "Android Security Bulletin: {month} (SPL {spl})"
       link: "{href}"
